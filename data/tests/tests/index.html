@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тесты — Техресурс</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 24px; background: #0f172a; color: #f8fafc; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .meta { color: #94a3b8; font-size: 14px; margin-bottom: 12px; }
+    button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+    #player { margin-top: 28px; background: #1e293b; border-radius: 12px; padding: 20px; display: none; }
+    .opt { display: block; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <a href="../index.html" style="color:#93c5fd;">← На главную</a>
+  <h1>Тесты по охране труда и безопасности</h1>
+  <div id="catalog" class="grid">Загрузка каталога…</div>
+
+  <div id="player">
+    <h2 id="test-title"></h2>
+    <div id="q-status" class="meta"></div>
+    <p id="q-text"></p>
+    <div id="q-options"></div>
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button id="prev-btn" type="button">Назад</button>
+      <button id="next-btn" type="button">Далее</button>
+      <button id="finish-btn" type="button">Завершить</button>
+    </div>
+    <div id="result" style="margin-top:16px;"></div>
+  </div>
+
+  <script>
+    let questions = [];
+    let idx = 0;
+    const answers = {};
+
+    async function loadCatalog() {
+      const box = document.getElementById('catalog');
+      try {
+        const res = await fetch('../data/tests/index.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const list = await res.json();
+        box.innerHTML = '';
+        list.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <h3>${item.title}</h3>
+            <div class="meta">Вопросов: ${item.totalQuestions} · Экзамен: ${item.examLimit}</div>
+            <button type="button">Открыть тест</button>
+          `;
+          card.querySelector('button').onclick = () => startTest(item);
+          box.appendChild(card);
+        });
+      } catch (e) {
+        box.textContent = 'Не удалось загрузить каталог: ' + e.message;
+      }
+    }
+
+    async function startTest(item) {
+      const player = document.getElementById('player');
+      document.getElementById('test-title').textContent = item.title;
+      document.getElementById('result').textContent = '';
+      player.style.display = 'block';
+      questions = [];
+      idx = 0;
+      Object.keys(answers).forEach(k => delete answers[k]);
+
+      try {
+        const res = await fetch(`../data/tests/${item.file}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Файл ещё не загружен (' + res.status + ')');
+        questions = await res.json();
+        renderQuestion();
+      } catch (e) {
+        document.getElementById('q-text').textContent = 'Ошибка загрузки вопросов: ' + e.message;
+        document.getElementById('q-options').innerHTML = '';
+      }
+    }
+
+    function renderQuestion() {
+      const q = questions[idx];
+      if (!q) return;
+      document.getElementById('q-status').textContent = `Вопрос ${idx + 1} из ${questions.length}`;
+      document.getElementById('q-text').textContent = q.question;
+      const opts = document.getElementById('q-options');
+      opts.innerHTML = '';
+      const saved = answers[q.id] || [];
+      const type = q.multiple ? 'checkbox' : 'radio';
+
+      (q.options || []).forEach((text, i) => {
+        const label = document.createElement('label');
+        label.className = 'opt';
+        const input = document.createElement('input');
+        input.type = type;
+        input.name = 'opt';
+        input.checked = saved.includes(i);
+        input.onchange = () => {
+          if (q.multiple) {
+            const set = new Set(answers[q.id] || []);
+            input.checked ? set.add(i) : set.delete(i);
+            answers[q.id] = [...set];
+          } else {
+            answers[q.id] = [i];
+          }
+        };
+        label.append(input, ' ', text);
+        opts.appendChild(label);
+      });
+    }
+
+    document.getElementById('prev-btn').onclick = () => { if (idx > 0) { idx--; renderQuestion(); } };
+    document.getElementById('next-btn').onclick = () => { if (idx < questions.length - 1) { idx++; renderQuestion(); } };
+    document.getElementById('finish-btn').onclick = () => {
+      let ok = 0;
+      let checked = 0;
+      questions.forEach(q => {
+        if (!Array.isArray(q.correct) || !q.correct.length) return;
+        checked++;
+        const user = [...(answers[q.id] || [])].sort().join(',');
+        const right = [...q.correct].sort().join(',');
+        if (user === right) ok++;
+      });
+      document.getElementById('result').textContent = checked
+        ? `Проверено по ключам: ${ok} из ${checked}`
+        : 'Ключи ответов для этого пакета ещё не заполнены.';
+    };
+
+    loadCatalog();
+  </script>
+</body>
+</html>
