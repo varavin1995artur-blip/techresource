@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Техресурс — Корпоративный портал ОТиПБ и ООС</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for interactive analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0B1120',
+                        slateDark: '#111827',
+                        techCyan: '#00A8D6',
+                        techCyanDark: '#0082A8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B1120;
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .bg-grid-pattern {
+            background-image:
+                linear-gradient(to right, rgba(0, 168, 214, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 168, 214, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        }
+        .glass-card-hover {
+            transition: all 0.25s ease;
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(0, 168, 214, 0.45);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 36px rgba(0, 168, 214, 0.14);
+        }
+        .hero-glow {
+            background: radial-gradient(circle at 20% 20%, rgba(0, 168, 214, 0.18) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.12) 0%, transparent 50%);
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0B1120; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00A8D6; }
+        .nav-btn.active {
+            background: rgba(0, 168, 214, 0.15);
+            color: #00A8D6;
+            border-color: rgba(0, 168, 214, 0.4);
+        }
+        .brand-tab.active {
+            background: #00A8D6;
+            color: #0B1120;
+            font-weight: 700;
+        }
+        .bottom-nav-btn.active {
+            color: #00A8D6;
+        }
+    </style>
+</head>
+<body class="bg-grid-pattern min-h-screen flex flex-col">
+
+    <!-- ==================== AUTH SCREEN (LOGIN / REGISTER / PENDING / BLOCKED) ==================== -->
+    <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 hero-glow">
+        <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6">
+            <!-- Brand Header -->
+            <div class="flex flex-col items-center text-center">
+                <svg class="w-14 h-14 mb-3" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 6L88 28V72L50 94L12 72V28L50 6Z" stroke="#00A8D6" stroke-width="9" stroke-linejoin="miter"/>
+                    <path d="M50 24L72 37V63L50 76L28 63V37L50 24Z" fill="#00A8D6" fill-opacity="0.18"/>
+                </svg>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Тех<span class="text-techCyan">ресурс</span></h1>
+                <p class="text-xs uppercase tracking-widest text-slate-400 mt-1">Закрытый портал ОТиПБ и ООС</p>
+            </div>
+
+            <!-- Auth Mode Tabs -->
+            <div id="authTabs" class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-obsidian/80 border border-white/10">
+                <button onclick="setAuthMode('login')" id="tabLogin" class="py-2 rounded-lg text-sm font-bold bg-techCyan text-obsidian transition">Вход</button>
+                <button onclick="setAuthMode('register')" id="tabRegister" class="py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition">Регистрация</button>
+            </div>
+
+            <!-- Login / Register Form -->
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="nameFieldGroup" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">ФИО сотрудника</label>
+                    <input type="text" id="authName" placeholder="Иванов Иван Иванович" class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/15 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-techCyan">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Email</label>
+                    <input type="email" id="authEmail" required placeholder="name@techresource.ru" class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/15 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-techCyan">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Пароль</label>
+                    <input type="password" id="authPassword" required minlength="6" placeholder="Минимум 6 символов" class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/15 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-techCyan">
+                </div>
+                <div id="authError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs"></div>
+                <button type="submit" id="authSubmitBtn" class="w-full py-3.5 rounded-xl bg-techCyan hover:bg-techCyanDark text-obsidian font-extrabold text-sm transition shadow-lg shadow-techCyan/25">
+                    Войти в портал
+                </button>
+            </form>
+
+            <!-- Demo Admin Quick Access -->
+            <div id="demoAdminBox" class="pt-3 border-t border-white/10 text-center space-y-2">
+                <button onclick="demoAdminLogin()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-techCyan transition">
+                    Демо-вход администратора (Артур)
+                </button>
+                <p class="text-[11px] text-slate-500">Первый зарегистрированный пользователь автоматически получает права администратора.</p>
+            </div>
+
+            <!-- Pending Approval View -->
+            <div id="pendingView" class="hidden text-center space-y-4 py-2">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl">⏳</div>
+                <h2 class="text-xl font-bold text-white">Заявка отправлена на модерацию</h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Ожидайте одобрения специалиста ОТ и ПБ <strong class="text-techCyan">(Артура)</strong>. Как только ваш аккаунт получит статус <span class="text-emerald-400 font-semibold">Одобрено</span>, откроется доступ ко всем разделам портала.
+                </p>
+                <button onclick="handleLogout()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-semibold transition">Выйти из аккаунта</button>
+            </div>
+
+            <!-- Blocked View -->
+            <div id="blockedView" class="hidden text-center space-y-4 py-2">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-3xl">🚫</div>
+                <h2 class="text-xl font-bold text-white">Доступ ограничен</h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Ваш аккаунт был заблокирован администратором. Для восстановления доступа обратитесь к специалисту ОТ и ПБ (Артуру).
+                </p>
+                <button onclick="handleLogout()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-semibold transition">Выйти из аккаунта</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN PORTAL (VISIBLE ONLY FOR APPROVED USERS) ==================== -->
+    <div id="portalApp" class="hidden flex-1 flex flex-col pb-20 lg:pb-0">
+        <!-- Top Navigation Bar -->
+        <header class="sticky top-0 z-40 glass-card border-b border-white/10 rounded-none">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 sm:h-20">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchSection('home')">
+                        <svg class="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M50 6L88 28V72L50 94L12 72V28L50 6Z" stroke="#00A8D6" stroke-width="10" stroke-linejoin="miter"/>
+                            <path d="M50 24L72 37V63L50 76L28 63V37L50 24Z" fill="#00A8D6" fill-opacity="0.15"/>
+                        </svg>
+                        <div class="leading-tight">
+                            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Тех<span class="text-techCyan">ресурс</span></span>
+                            <span class="block text-[10px] font-medium tracking-widest uppercase text-slate-400">ОТиПБ • ООС • СЛиП</span>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Navigation -->
+                    <nav class="hidden lg:flex items-center gap-1">
+                        <button onclick="switchSection('home')" data-nav="home" class="nav-btn active px-3 py-2 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">Главная</button>
+                        <button onclick="switchSection('scaffolding')" data-nav="scaffolding" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">Направления и Леса</button>
+                        <button onclick="switchSection('tests')" data-nav="tests" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">Тесты</button>
+                        <button onclick="switchSection('docs')" data-nav="docs" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">Документы</button>
+                        <button onclick="switchSection('videos')" data-nav="videos" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">Видео</button>
+                        <button id="adminNavBtn" onclick="switchSection('admin')" data-nav="admin" class="hidden nav-btn px-3 py-2 rounded-xl text-sm font-semibold border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition flex items-center gap-1.5">
+                            Заявки на доступ
+                            <span id="pendingBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-obsidian text-[10px] font-extrabold">0</span>
+                        </button>
+                    </nav>
+
+                    <!-- User Profile & Logout -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="hidden sm:block text-right">
+                            <div id="userDisplayName" class="text-xs font-bold text-white">Сотрудник</div>
+                            <div id="userDisplayRole" class="text-[10px] text-techCyan uppercase tracking-wider">Участник</div>
+                        </div>
+                        <button onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-rose-500/20 hover:text-rose-300 text-xs font-semibold text-slate-200 transition">
+                            Выйти
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+            <!-- 1. ГЛАВНАЯ / ДАШБОРД -->
+            <section id="section-home" class="space-y-8">
+                <div class="relative overflow-hidden rounded-3xl glass-card hero-glow border border-white/10 p-6 sm:p-10">
+                    <div class="relative z-10 max-w-3xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-techCyan/15 border border-techCyan/30 text-techCyan text-xs font-semibold uppercase tracking-wider mb-4">
+                            <span class="w-2 h-2 rounded-full bg-techCyan animate-pulse"></span>
+                            Оперативная сводка безопасности
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+                            Добро пожаловать в портал <span class="text-techCyan">Техресурс</span>
+                        </h1>
+                        <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Актуальная статистика ОТ, ПБ и ООС, реестр строительных лесов (СЛиП 2026), паспорта Rux / Peri / Layher / Urtim, нормативная база и онлайн-тестирование.
+                        </p>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <button onclick="switchSection('tests')" class="px-5 py-3 rounded-xl bg-techCyan hover:bg-techCyanDark text-obsidian font-bold text-sm transition shadow-lg shadow-techCyan/25">
+                                Пройти тест
+                            </button>
+                            <button onclick="switchSection('scaffolding')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition">
+                                Паспорта лесов
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Всего наблюдений ОТ, ПБ и ООС</div>
+                        <div class="mt-2 text-3xl font-extrabold text-white">5 266</div>
+                        <div class="mt-2 flex items-center gap-3 text-xs">
+                            <span class="text-emerald-400 font-semibold">✓ Закрыто: 5 016</span>
+                            <span class="text-amber-400 font-semibold">● Открыто: 243</span>
+                        </div>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Инспекции СЛиП (2026)</div>
+                        <div class="mt-2 text-3xl font-extrabold text-techCyan">219</div>
+                        <div class="mt-2 text-xs text-slate-400">Контроль соблюдения стандартов</div>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Всего лесов по реестру СЛиП</div>
+                        <div class="mt-2 text-3xl font-extrabold text-white">749</div>
+                        <div class="mt-2 flex items-center gap-3 text-xs">
+                            <span class="text-emerald-400 font-semibold">ДА: 608</span>
+                            <span class="text-slate-400 font-semibold">нет: 141</span>
+                        </div>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-5">
+                        <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Моих пройденных экзаменов</div>
+                        <div id="myExamCount" class="mt-2 text-3xl font-extrabold text-emerald-400">0</div>
+                        <div class="mt-2 text-xs text-slate-400">Сохраняется в личной истории</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Charts (Chart.js) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass-card rounded-2xl p-5">
+                        <h3 class="text-sm font-bold text-white mb-4">Топ нарушений по категориям</h3>
+                        <div class="relative h-72 w-full">
+                            <canvas id="violationsCategoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-5">
+                        <h3 class="text-sm font-bold text-white mb-4">Топ наблюдателей / Supervisor</h3>
+                        <div class="relative h-72 w-full">
+                            <canvas id="topSupervisorsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+                        <h3 class="text-sm font-bold text-white mb-4">Статус строительных лесов по секциям (Открыто ДА / Закрыто нет)</h3>
+                        <div class="relative h-72 sm:h-80 w-full">
+                            <canvas id="scaffoldsStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. НАПРАВЛЕНИЯ РАБОТ И СТРОИТЕЛЬНЫЕ ЛЕСА -->
+            <section id="section-scaffolding" class="hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Направления работ и строительные леса</h2>
+                    <p class="text-slate-400 mt-1">Инструкции, чек-листы приёмки и паспорта систем Rux, Peri, Layher, Urtim.</p>
+                </div>
+
+                <!-- 6 Safety Directions Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="glass-card glass-card-hover rounded-2xl p-5 space-y-2">
+                        <div class="text-2xl">🏗️</div>
+                        <h3 class="text-base font-bold text-white">Строительные леса</h3>
+                        <p class="text-xs text-slate-400">Приёмка комиссией при высоте более 4 м, бирки раз в 10 дней, нагрузка 200–450 кгс/м².</p>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-5 space-y-2">
+                        <div class="text-2xl">🧗</div>
+                        <h3 class="text-base font-bold text-white">Работы на высоте</h3>
+                        <p class="text-xs text-slate-400">От 1,8 м. 100% страховка, наряд-допуск на срок до 15 дней, осмотр СИЗ перед сменой.</p>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-5 space-y-2">
+                        <div class="text-2xl">🪝</div>
+                        <h3 class="text-base font-bold text-white">Грузоподъёмные операции</h3>
+                        <p class="text-xs text-slate-400">Пробный подъём 200–300 мм, угол между ветвями строп до 90°, запрет нахождения под грузом.</p>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-5 space-y-2">
+                        <div class="text-2xl">🕳️</div>
+                        <h3 class="text-base font-bold text-white">Работы в ОЗП</h3>
+                        <p class="text-xs text-slate-400">Обязательный газоанализ, принудительная вентиляция, наблюдающий у входа.</p>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-5 space-y-2">
+                        <div class="text-2xl">🚜</div>
+                        <h3 class="text-base font-bold text-white">Земляные работы</h3>
+                        <p class="text-xs text-slate-400">Бровка от 0,5 м, крепление стенок выемок, не ближе 5 м к работающему экскаватору.</p>
+                    </div>
+                    <div class="glass-card glass-card-hover rounded-2xl p-5 space-y-2">
+                        <div class="text-2xl">⚡</div>
+                        <h3 class="text-base font-bold text-white">Электробезопасность</h3>
+                        <p class="text-xs text-slate-400">Защитное заземление, диэлектрические СИЗ, наряд-допуск вблизи ЛЭП (менее 30 м).</p>
+                    </div>
+                </div>
+
+                <!-- Color Coding Reminder -->
+                <div class="glass-card rounded-2xl p-5 border-l-4 border-techCyan grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4">
+                        <div class="text-emerald-400 font-bold text-xs uppercase">Зелёный ярлык</div>
+                        <p class="text-xs text-slate-300 mt-1">Леса безопасны, доступ разрешён всем рабочим (выше 1,8 м — полная привязь).</p>
+                    </div>
+                    <div class="bg-rose-500/10 border border-rose-500/30 rounded-xl p-4">
+                        <div class="text-rose-400 font-bold text-xs uppercase">Красный ярлык</div>
+                        <p class="text-xs text-slate-300 mt-1">Только для монтажников лесов со 100% страховкой. Остальным вход запрещён!</p>
+                    </div>
+                    <div class="bg-techCyan/10 border border-techCyan/30 rounded-xl p-4">
+                        <div class="text-techCyan font-bold text-xs uppercase">Обновление бирок</div>
+                        <p class="text-xs text-slate-300 mt-1">На лесах — <strong>1 раз в 10 дней</strong>. На лестницах и стремянках — <strong>1 раз в квартал</strong>.</p>
+                    </div>
+                </div>
+
+                <!-- Brand Tabs -->
+                <div class="space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectBrand('Rux')" data-brand="Rux" class="brand-tab active px-5 py-2.5 rounded-xl text-sm border border-white/15 bg-white/5 text-slate-200 transition">Rux</button>
+                        <button onclick="selectBrand('Peri')" data-brand="Peri" class="brand-tab px-5 py-2.5 rounded-xl text-sm border border-white/15 bg-white/5 text-slate-200 transition">Peri</button>
+                        <button onclick="selectBrand('Layher')" data-brand="Layher" class="brand-tab px-5 py-2.5 rounded-xl text-sm border border-white/15 bg-white/5 text-slate-200 transition">Layher</button>
+                        <button onclick="selectBrand('Urtim')" data-brand="Urtim" class="brand-tab px-5 py-2.5 rounded-xl text-sm border border-white/15 bg-white/5 text-slate-200 transition">Urtim</button>
+                    </div>
+                    <div id="brandContent" class="glass-card rounded-2xl p-6"></div>
+                </div>
+            </section>
+
+            <!-- 3. ИНТЕРАКТИВНЫЙ РАЗДЕЛ «ТЕСТЫ» -->
+            <section id="section-tests" class="hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Интерактивное тестирование</h2>
+                    <p class="text-slate-400 mt-1">Режим «Тренировка» (мгновенная проверка) и режим «Экзамен» (таймер и запись результата).</p>
+                </div>
+
+                <!-- Setup -->
+                <div id="quizSetup" class="glass-card rounded-2xl p-6 space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-3">1. Выберите тему теста:</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="quizTopicsGrid"></div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-3">2. Выберите режим:</label>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="setQuizMode('training')" id="modeTrainingBtn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-techCyan text-obsidian transition">Тренировка</button>
+                            <button onclick="setQuizMode('exam')" id="modeExamBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/10 text-slate-200 border border-white/15 transition">Экзамен</button>
+                        </div>
+                    </div>
+                    <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-techCyan hover:bg-techCyanDark text-obsidian font-extrabold text-sm transition shadow-lg shadow-techCyan/25">
+                        Начать тестирование →
+                    </button>
+                </div>
+
+                <!-- Active Quiz -->
+                <div id="quizActive" class="hidden glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                        <div>
+                            <span id="quizTopicBadge" class="px-3 py-1 rounded-full bg-techCyan/15 text-techCyan text-xs font-bold"></span>
+                            <span id="quizModeBadge" class="ml-2 px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs font-semibold"></span>
+                        </div>
+                        <div class="flex items-center gap-4 text-sm font-mono">
+                            <span id="quizTimer" class="hidden text-amber-400 font-bold">00:00</span>
+                            <span id="quizProgressText" class="text-slate-300">Вопрос 1 из 5</span>
+                        </div>
+                    </div>
+                    <h3 id="quizQuestionText" class="text-lg sm:text-xl font-bold text-white leading-snug"></h3>
+                    <div id="quizOptions" class="space-y-3"></div>
+                    <div id="quizFeedback" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/10 transition">← Назад</button>
+                        <button id="quizNextBtn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-techCyan hover:bg-techCyanDark text-obsidian font-bold text-sm transition">Далее →</button>
+                    </div>
+                </div>
+
+                <!-- Result -->
+                <div id="quizResult" class="hidden glass-card rounded-2xl p-8 text-center space-y-4">
+                    <div id="resultIcon" class="text-5xl">🏆</div>
+                    <h3 class="text-2xl font-extrabold text-white">Тестирование завершено!</h3>
+                    <p id="resultScoreText" class="text-lg text-slate-300"></p>
+                    <p id="resultSavedNote" class="text-xs text-emerald-400 hidden">✓ Результат сохранён в вашу личную историю экзаменов</p>
+                    <div class="flex justify-center gap-3 pt-4">
+                        <button onclick="startQuiz()" class="px-6 py-3 rounded-xl bg-techCyan hover:bg-techCyanDark text-obsidian font-bold text-sm transition">Пройти ещё раз</button>
+                        <button onclick="resetQuiz()" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition">К списку тем</button>
+                    </div>
+                </div>
+
+                <!-- Personal Exam History -->
+                <div class="glass-card rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-3">История моих экзаменов</h3>
+                    <div id="examHistoryList" class="space-y-2 text-xs text-slate-400">
+                        Пока нет завершённых экзаменов.
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. НОРМАТИВНЫЕ ДОКУМЕНТЫ -->
+            <section id="section-docs" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Нормативные документы</h2>
+                        <p class="text-slate-400 mt-1">Приказы РФ, корпоративные инструкции и стандарты безопасности.</p>
+                    </div>
+                    <input type="text" id="docSearch" oninput="filterDocs()" placeholder="Поиск документа..." class="w-full sm:w-64 px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-techCyan">
+                </div>
+
+                <!-- Admin Add Doc Form -->
+                <form id="adminAddDocForm" onsubmit="addDocument(event)" class="hidden glass-card rounded-2xl p-5 border border-techCyan/30 space-y-3">
+                    <div class="text-sm font-bold text-techCyan">➕ Добавить новый документ (для администратора)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input id="newDocTitle" required placeholder="Название (напр. Приказ № 902н)" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/15 text-sm text-white">
+                        <input id="newDocTag" required placeholder="Категория (Закон РФ / Стандарт)" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/15 text-sm text-white">
+                        <input id="newDocUrl" required type="url" placeholder="https://..." class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/15 text-sm text-white">
+                    </div>
+                    <input id="newDocDesc" required placeholder="Краткое описание документа" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/15 text-sm text-white">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-techCyan hover:bg-techCyanDark text-obsidian font-bold text-xs transition">Сохранить документ</button>
+                </form>
+
+                <div id="docsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- 5. ВИДЕОГАЛЕРЕЯ -->
+            <section id="section-videos" class="hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Видеогалерея практических занятий</h2>
+                    <p class="text-slate-400 mt-1">Обучающие ролики (YouTube, RuTube, VK Видео).</p>
+                </div>
+
+                <!-- Admin Add Video Form -->
+                <form id="adminAddVideoForm" onsubmit="addVideo(event)" class="hidden glass-card rounded-2xl p-5 border border-techCyan/30 space-y-3">
+                    <div class="text-sm font-bold text-techCyan">➕ Добавить видеоинструкцию (для администратора)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input id="newVideoTitle" required placeholder="Название ролика" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/15 text-sm text-white">
+                        <input id="newVideoTag" required placeholder="Тема (Леса / Высота / ГПМ)" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/15 text-sm text-white">
+                        <input id="newVideoUrl" required type="url" placeholder="https://..." class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/15 text-sm text-white">
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-techCyan hover:bg-techCyanDark text-obsidian font-bold text-xs transition">Добавить видео</button>
+                </form>
+
+                <div id="videosList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- 6. АДМИН-ПАНЕЛЬ: ЗАЯВКИ НА ДОСТУП -->
+            <section id="section-admin" class="hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Заявки на доступ (Админ-панель)</h2>
+                    <p class="text-slate-400 mt-1">Управление доступом сотрудников компании «Техресурс». Только пользователи со статусом «Одобрено» видят портал.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-white/5 text-slate-300 text-xs uppercase tracking-wider">
+                                <tr>
+                                    <th class="px-5 py-3.5">Сотрудник / Email</th>
+                                    <th class="px-5 py-3.5">Роль</th>
+                                    <th class="px-5 py-3.5">Статус</th>
+                                    <th class="px-5 py-3.5 text-right">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTableBody" class="divide-y divide-white/10"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-white/10 px-2 py-2 flex items-center justify-around">
+            <button onclick="switchSection('home')" data-bnav="home" class="bottom-nav-btn active flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-400">
+                <span class="text-lg">📊</span>Главная
+            </button>
+            <button onclick="switchSection('scaffolding')" data-bnav="scaffolding" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-400">
+                <span class="text-lg">🏗️</span>Леса
+            </button>
+            <button onclick="switchSection('tests')" data-bnav="tests" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-400">
+                <span class="text-lg">📝</span>Тесты
+            </button>
+            <button onclick="switchSection('docs')" data-bnav="docs" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-400">
+                <span class="text-lg">📄</span>Документы
+            </button>
+            <button id="adminBottomNavBtn" onclick="switchSection('admin')" data-bnav="admin" class="hidden bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-amber-400">
+                <span class="text-lg">🛡️</span>Заявки
+            </button>
+        </nav>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-6 right-6 z-50 hidden px-5 py-3 rounded-xl bg-slateDark border border-techCyan/50 text-white text-sm shadow-2xl flex items-center gap-2">
+        <span class="text-techCyan">ℹ</span>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- Firebase SDK (Auth + Firestore) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment-provided Firebase config (or fallback demo mode if unavailable)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'techresource-hse';
+        const hasFirebase = typeof __firebase_config !== 'undefined';
+        let auth = null, db = null;
+
+        if (hasFirebase) {
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+            } catch (e) {
+                console.warn('Firebase init fallback to local state:', e);
+            }
+        }
+
+        // In-memory state (works seamlessly both with and without live Firebase)
+        let currentUser = null;
+        let authMode = 'login';
+        let allUsers = [
+            { uid: 'admin-artur', name: 'Артур (Специалист ОТиПБ)', email: 'artur@techresource.ru', role: 'admin', status: 'approved' },
+            { uid: 'u-1', name: 'Иван Петров', email: 'ivan.petrov@techresource.ru', role: 'user', status: 'pending' },
+            { uid: 'u-2', name: 'Сергей Смирнов', email: 's.smirnov@techresource.ru', role: 'user', status: 'approved' }
+        ];
+        let examHistory = [];
+
+        let docsData = [
+            { title: 'Приказ Минтруда России № 782н', desc: 'Правила по охране труда при работе на высоте.', tag: 'Закон РФ', url: '#' },
+            { title: 'ОЗИ ОТ-017-2024', desc: 'Инструкция о мерах безопасности при работе на высоте (АО «Газпромнефть-МНПЗ»).', tag: 'Инструкция', url: '#' },
+            { title: 'Технические требования к лесам (БЛПС Чернера)', desc: 'Стандарты приемки, крепления и эксплуатации лесов и подмостей.', tag: 'Стандарт', url: '#' },
+            { title: 'gpn107.11 — Земляные работы', desc: 'Требования безопасности при разработке котлованов и траншей.', tag: 'Стандарт', url: '#' },
+            { title: 'gpn112.11 — ГПМ и ПС', desc: 'Правила безопасности при выполнении грузоподъёмных операций.', tag: 'Стандарт', url: '#' },
+            { title: 'gpn113.11 — Погрузочно-разгрузочные работы', desc: 'Безопасная строповка, складирование и перемещение грузов.', tag: 'Стандарт', url: '#' }
+        ];
+
+        let videosData = [
+            { title: 'Основы сборки клиновых лесов Layher / Urtim', tag: 'Монтаж лесов', url: '#' },
+            { title: 'Предсменный осмотр страховочной привязи и СИЗ', tag: 'Высота', url: '#' },
+            { title: 'Правила строповки и жесты стропальщика', tag: 'ГПМ', url: '#' }
+        ];
+
+        // --- Auth UI helpers ---
+        window.setAuthMode = function(mode) {
+            authMode = mode;
+            const isReg = mode === 'register';
+            document.getElementById('nameFieldGroup').classList.toggle('hidden', !isReg);
+            document.getElementById('authSubmitBtn').textContent = isReg ? 'Отправить заявку на доступ' : 'Войти в портал';
+            document.getElementById('tabLogin').className = isReg
+                ? 'py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition'
+                : 'py-2 rounded-lg text-sm font-bold bg-techCyan text-obsidian transition';
+            document.getElementById('tabRegister').className = isReg
+                ? 'py-2 rounded-lg text-sm font-bold bg-techCyan text-obsidian transition'
+                : 'py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition';
+            document.getElementById('authError').classList.add('hidden');
+        };
+
+        window.handleAuthSubmit = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+            const errEl = document.getElementById('authError');
+            errEl.classList.add('hidden');
+
+            if (auth && db) {
+                try {
+                    if (authMode === 'register') {
+                        const cred = await createUserWithEmailAndPassword(auth, email, password);
+                        const usersRef = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+                        const snap = await getDocs(usersRef);
+                        const isFirst = snap.empty;
+                        const profile = {
+                            uid: cred.user.uid,
+                            name,
+                            email,
+                            role: isFirst ? 'admin' : 'user',
+                            status: isFirst ? 'approved' : 'pending'
+                        };
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', cred.user.uid), profile);
+                        applyUserSession(profile);
+                    } else {
+                        const cred = await signInWithEmailAndPassword(auth, email, password);
+                        const uDoc = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', cred.user.uid));
+                        if (uDoc.exists()) {
+                            applyUserSession(uDoc.data());
+                        } else {
+                            const profile = { uid: cred.user.uid, name: email.split('@')[0], email, role: 'user', status: 'pending' };
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', cred.user.uid), profile);
+                            applyUserSession(profile);
+                        }
+                    }
+                    return;
+                } catch (err) {
+                    errEl.textContent = err.message || 'Ошибка авторизации. Проверьте Email и пароль.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            // Local demo fallback when Firebase config is absent
+            if (authMode === 'register') {
+                const newUser = { uid: 'u-' + Date.now(), name, email, role: 'user', status: 'pending' };
+                allUsers.push(newUser);
+                applyUserSession(newUser);
+            } else {
+                const found = allUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+                if (found) {
+                    applyUserSession(found);
+                } else {
+                    errEl.textContent = 'Пользователь не найден. Зарегистрируйтесь или нажмите «Демо-вход администратора».';
+                    errEl.classList.remove('hidden');
+                }
+            }
+        };
+
+        window.demoAdminLogin = function() {
+            const admin = allUsers.find(u => u.role === 'admin') || allUsers[0];
+            applyUserSession(admin);
+            showNotice('Вы вошли как администратор (Артур)');
+        };
+
+        window.handleLogout = async function() {
+            if (auth) {
+                try { await signOut(auth); } catch (e) {}
+            }
+            currentUser = null;
+            document.getElementById('portalApp').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('authTabs').classList.remove('hidden');
+            document.getElementById('authForm').classList.remove('hidden');
+            document.getElementById('demoAdminBox').classList.remove('hidden');
+            document.getElementById('pendingView').classList.add('hidden');
+            document.getElementById('blockedView').classList.add('hidden');
+        };
+
+        function applyUserSession(profile) {
+            currentUser = profile;
+            const authScreen = document.getElementById('authScreen');
+            const portalApp = document.getElementById('portalApp');
+
+            if (profile.status === 'pending') {
+                authScreen.classList.remove('hidden');
+                portalApp.classList.add('hidden');
+                document.getElementById('authTabs').classList.add('hidden');
+                document.getElementById('authForm').classList.add('hidden');
+                document.getElementById('demoAdminBox').classList.add('hidden');
+                document.getElementById('blockedView').classList.add('hidden');
+                document.getElementById('pendingView').classList.remove('hidden');
+                return;
+            }
+            if (profile.status === 'blocked') {
+                authScreen.classList.remove('hidden');
+                portalApp.classList.add('hidden');
+                document.getElementById('authTabs').classList.add('hidden');
+                document.getElementById('authForm').classList.add('hidden');
+                document.getElementById('demoAdminBox').classList.add('hidden');
+                document.getElementById('pendingView').classList.add('hidden');
+                document.getElementById('blockedView').classList.remove('hidden');
+                return;
+            }
+
+            // Approved user
+            authScreen.classList.add('hidden');
+            portalApp.classList.remove('hidden');
+            document.getElementById('userDisplayName').textContent = profile.name || profile.email;
+            document.getElementById('userDisplayRole').textContent = profile.role === 'admin' ? 'Администратор ОТиПБ' : 'Сотрудник';
+
+            const isAdmin = profile.role === 'admin';
+            document.getElementById('adminNavBtn').classList.toggle('hidden', !isAdmin);
+            document.getElementById('adminBottomNavBtn').classList.toggle('hidden', !isAdmin);
+            document.getElementById('adminAddDocForm').classList.toggle('hidden', !isAdmin);
+            document.getElementById('adminAddVideoForm').classList.toggle('hidden', !isAdmin);
+
+            if (isAdmin && db) {
+                subscribeUsersFirestore();
+            }
+            renderAdminTable();
+            initCharts();
+            filterDocs();
+            renderVideos();
+            renderExamHistory();
+        }
+
+        function subscribeUsersFirestore() {
+            const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+            onSnapshot(usersCol, (snap) => {
+                allUsers = snap.docs.map(d => d.data());
+                renderAdminTable();
+            }, (err) => console.warn('Users snapshot error:', err));
+        }
+
+        window.updateUserStatus = async function(uid, newStatus) {
+            if (db && auth?.currentUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', uid), { status: newStatus });
+                    showNotice(newStatus === 'approved' ? 'Пользователь одобрен!' : 'Пользователь заблокирован.');
+                    return;
+                } catch (e) {
+                    console.warn(e);
+                }
+            }
+            const u = allUsers.find(x => x.uid === uid);
+            if (u) u.status = newStatus;
+            renderAdminTable();
+            showNotice(newStatus === 'approved' ? 'Пользователь одобрен!' : 'Пользователь заблокирован.');
+        };
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminUsersTableBody');
+            if (!tbody) return;
+            const pendingCount = allUsers.filter(u => u.status === 'pending').length;
+            const badge = document.getElementById('pendingBadge');
+            badge.textContent = pendingCount;
+            badge.classList.toggle('hidden', pendingCount === 0);
+
+            tbody.innerHTML = allUsers.map(u => {
+                const statusBadge = u.status === 'approved'
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold">Одобрено</span>'
+                    : u.status === 'pending'
+                        ? '<span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold">Ожидает</span>'
+                        : '<span class="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 text-xs font-bold">Заблокирован</span>';
+                return `
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="px-5 py-4">
+                            <div class="font-bold text-white">${u.name}</div>
+                            <div class="text-xs text-slate-400">${u.email}</div>
+                        </td>
+                        <td class="px-5 py-4 text-xs text-slate-300 uppercase">${u.role === 'admin' ? 'Админ' : 'Сотрудник'}</td>
+                        <td class="px-5 py-4">${statusBadge}</td>
+                        <td class="px-5 py-4 text-right space-x-2">
+                            ${u.status !== 'approved' ? `<button onclick="updateUserStatus('${u.uid}','approved')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-obsidian text-xs font-bold transition">Одобрить</button>` : ''}
+                            ${u.role !== 'admin' && u.status !== 'blocked' ? `<button onclick="updateUserStatus('${u.uid}','blocked')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition">Заблокировать</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- Navigation ---
+        window.switchSection = function(sectionId) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('section-' + sectionId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-nav') === sectionId);
+            });
+            document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-bnav') === sectionId);
+            });
+            if (sectionId === 'home') setTimeout(initCharts, 50);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.showNotice = function(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        };
+
+        // --- Scaffolding Brands ---
+        const brandsData = {
+            Rux: { title: 'Строительные леса RUX', desc: 'Модульные и рамные фасадные системы немецкого стандарта.', specs: ['Макс. нагрузка: 200–450 кгс/м²', 'Соединение: клиновой / рамный', 'Шаг стоек: до 3,07 м'] },
+            Peri: { title: 'Строительные леса PERI UP', desc: 'Универсальная модульная система с розеточным узлом Gravity Lock.', specs: ['Противоскользящий стальной настил', 'Шаг модулей: 0,25 м', 'Встроенная защита от падения'] },
+            Layher: { title: 'Строительные леса Layher Allround', desc: 'Классические клиновые модульные леса с высокой скоростью сборки.', specs: ['Горячее цинкование', 'До 8 подключений на фланец', 'Высокая несущая способность'] },
+            Urtim: { title: 'Строительные леса Urtim', desc: 'Модульные клиновые леса для нефтехимических и строительных объектов.', specs: ['Усиленные стальные настилы', 'Совместимость с клиновыми узлами', 'Чек-лист приёмки каждые 10 дней'] }
+        };
+
+        window.selectBrand = function(brand) {
+            document.querySelectorAll('.brand-tab').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-brand') === brand));
+            const d = brandsData[brand];
+            document.getElementById('brandContent').innerHTML = `
+                <div class="flex flex-col md:flex-row justify-between gap-6">
+                    <div class="space-y-3 max-w-xl">
+                        <span class="px-3 py-1 rounded-full bg-techCyan/15 text-techCyan text-xs font-bold uppercase">${brand} System</span>
+                        <h3 class="text-2xl font-extrabold text-white">${d.title}</h3>
+                        <p class="text-slate-300 text-sm">${d.desc}</p>
+                        <ul class="space-y-1.5">${d.specs.map(s => `<li class="text-sm text-slate-300 flex items-center gap-2"><span class="text-techCyan">▸</span>${s}</li>`).join('')}</ul>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 min-w-[260px]">
+                        <button onclick="showNotice('Добавьте ссылку на паспорт ${brand} в разделе Документы')" class="p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition"><div class="text-techCyan text-lg">📄</div><div class="text-sm font-bold text-white mt-1">Паспорт</div></button>
+                        <button onclick="showNotice('Схемы сборки ${brand}')" class="p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition"><div class="text-sky-400 text-lg">📐</div><div class="text-sm font-bold text-white mt-1">Схемы сборки</div></button>
+                        <button onclick="showNotice('Чек-лист приёмки ${brand}')" class="p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition"><div class="text-emerald-400 text-lg">✅</div><div class="text-sm font-bold text-white mt-1">Чек-лист</div></button>
+                        <button onclick="switchSection('videos')" class="p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition"><div class="text-amber-400 text-lg">🎬</div><div class="text-sm font-bold text-white mt-1">Видео</div></button>
+                    </div>
+                </div>`;
+        };
+        selectBrand('Rux');
+
+        // --- Charts ---
+        let chartsReady = false;
+        function initCharts() {
+            if (chartsReady) return;
+            chartsReady = true;
+            Chart.defaults.color = '#94A3B8';
+            Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+            new Chart(document.getElementById('violationsCategoryChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Работы на высоте (660)', 'Пов. опасности (584)', 'Территория (333)', 'СИЗ (298)', 'Транспорт (292)', 'ПС (281)', 'ООС (197)', 'Пож. без. (193)'],
+                    datasets: [{
+                        data: [660, 584, 333, 298, 292, 281, 197, 193],
+                        backgroundColor: ['#00A8D6', '#0EA5E9', '#38BDF8', '#10B981', '#F59E0B', '#F43F5E', '#8B5CF6', '#64748B'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } } } }
+            });
+
+            new Chart(document.getElementById('topSupervisorsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Кириенко Роман', 'Галимов Далгат', 'Тоичкин Павел', 'Васильев С.В.', 'Зайцев Павел', 'Белясов Виктор', 'Кучкильдин Р.Х.'],
+                    datasets: [{
+                        label: 'Нарушений',
+                        data: [531, 494, 387, 252, 231, 217, 199],
+                        backgroundColor: '#10B981',
+                        borderRadius: 5
+                    }]
+                },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            new Chart(document.getElementById('scaffoldsStatusChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['002', '008', '001', '013', '011', '003', 'Факел', '015', '014'],
+                    datasets: [
+                        { label: 'Открыто (ДА)', data: [119, 103, 70, 51, 39, 38, 37, 35, 34], backgroundColor: '#00A8D6', borderRadius: 4 },
+                        { label: 'Закрыто (нет)', data: [21, 16, 24, 10, 18, 7, 12, 15, 14], backgroundColor: '#334155', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+            });
+        }
+
+        // --- Quiz Logic ---
+        const quizData = {
+            'ОЗИ ОТ-017-2024': [
+                { q: 'Что понимается под термином «цветовое кодирование»?', options: ['Окраска трубопроводов', 'Визуальная информация о результатах инспекции', 'Сигнальная лента'], answer: 1, exp: 'Согласно разделу 1–3 ОЗИ ОТ-017-2024.' },
+                { q: 'Периодичность обновления бирок на строительных лесах?', options: ['Раз в месяц', '1 раз в 10 дней', 'Ежедневно'], answer: 1, exp: 'На лесах — 1 раз в 10 дней, на лестницах — 1 раз в квартал.' },
+                { q: 'Что означает КРАСНЫЙ ЯРЛЫК на лесах?', options: ['Работать только днём', 'Доступ только монтажникам со 100% страховкой', 'Можно складировать материал'], answer: 1, exp: 'Остальным работникам вход строго запрещён.' }
+            ],
+            'Приказ 782н': [
+                { q: 'С какой высоты работы относятся к работам на высоте?', options: ['1,3 м', '1,8 м и более', '2,5 м'], answer: 1, exp: 'Общий критерий по п. 3 Приказа № 782н.' },
+                { q: 'На какой срок выдаётся наряд-допуск?', options: ['До 15 календарных дней', 'До 30 дней', 'До 7 дней'], answer: 0, exp: 'Продлить можно 1 раз не более чем на 15 календарных дней.' },
+                { q: 'С какой высоты леса принимает комиссия с актом?', options: ['Более 1,8 м', 'Более 4,0 м', 'Более 6,0 м'], answer: 1, exp: 'Требование Правил № 782н.' }
+            ],
+            'Требования к лесам Чернера': [
+                { q: 'Минимальная высота ограждения и бортика на лесах?', options: ['1,0 м и 0,10 м', '1,1 м и 0,15 м', '1,2 м и 0,20 м'], answer: 1, exp: 'Стандарт БЛПС ПАО «Газпром нефть».' },
+                { q: 'Минимальный размер подкладок под домкраты?', options: ['150×150×20 мм', '250×250×40 мм', '300×300×50 мм'], answer: 1, exp: 'Толщина не менее 40 мм.' }
+            ],
+            'Земляные работы gpn107.11': [
+                { q: 'Минимальная ширина бровки по краям траншеи?', options: ['0,3 м', '0,5 м', '1,0 м'], answer: 1, exp: 'Свободный проход не менее 0,5 м.' },
+                { q: 'На каком расстоянии от работающего экскаватора запрещено находиться?', options: ['Ближе 5 м', 'Ближе 10 м', 'Ближе 12 м'], answer: 0, exp: 'Запретная зона — ближе 5 м.' }
+            ],
+            'ГПМ gpn112.11': [
+                { q: 'При какой массе груза нужны грузоподъёмные машины?', options: ['Более 50 кг', 'Более 200 кг', 'Более 500 кг'], answer: 2, exp: 'Более 500 кг — обязательно ГПМ.' },
+                { q: 'Какой сигнал крановщик выполняет от любого работника?', options: ['«Опустить»', '«Стоп»', '«Повернуть»'], answer: 1, exp: 'Сигнал «Стоп» выполняется немедленно.' }
+            ]
+        };
+
+        let selectedTopic = 'ОЗИ ОТ-017-2024', quizMode = 'training', qIdx = 0, score = 0, timerInt = null, secs = 0;
+
+        function renderQuizTopics() {
+            document.getElementById('quizTopicsGrid').innerHTML = Object.keys(quizData).map(t => `
+                <button onclick="selectQuizTopic('${t}')" class="text-left p-4 rounded-xl border transition ${selectedTopic === t ? 'bg-techCyan/15 border-techCyan text-white' : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'}">
+                    <div class="font-bold text-sm">${t}</div>
+                    <div class="text-xs text-slate-400 mt-1">${quizData[t].length} вопр.</div>
+                </button>
+            `).join('');
+        }
+        renderQuizTopics();
+
+        window.selectQuizTopic = t => { selectedTopic = t; renderQuizTopics(); };
+        window.setQuizMode = m => {
+            quizMode = m;
+            document.getElementById('modeTrainingBtn').className = m === 'training' ? 'px-5 py-2.5 rounded-xl text-sm font-bold bg-techCyan text-obsidian transition' : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/10 text-slate-200 border border-white/15 transition';
+            document.getElementById('modeExamBtn').className = m === 'exam' ? 'px-5 py-2.5 rounded-xl text-sm font-bold bg-techCyan text-obsidian transition' : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/10 text-slate-200 border border-white/15 transition';
+        };
+
+        window.startQuiz = function() {
+            qIdx = 0; score = 0; secs = 0; clearInterval(timerInt);
+            document.getElementById('quizSetup').classList.add('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            document.getElementById('quizActive').classList.remove('hidden');
+            document.getElementById('quizTopicBadge').textContent = selectedTopic;
+            document.getElementById('quizModeBadge').textContent = quizMode === 'training' ? 'Тренировка' : 'Экзамен';
+            const tEl = document.getElementById('quizTimer');
+            if (quizMode === 'exam') {
+                tEl.classList.remove('hidden');
+                timerInt = setInterval(() => {
+                    secs++;
+                    tEl.textContent = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;
+                }, 1000);
+            } else tEl.classList.add('hidden');
+            renderQuestion();
+        };
+
+        function renderQuestion() {
+            const list = quizData[selectedTopic], item = list[qIdx];
+            document.getElementById('quizProgressText').textContent = `Вопрос ${qIdx + 1} из ${list.length}`;
+            document.getElementById('quizQuestionText').textContent = item.q;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('quizNextBtn').classList.add('hidden');
+            document.getElementById('quizOptions').innerHTML = item.options.map((opt, i) => `
+                <button onclick="answerQuestion(${i})" class="quiz-opt w-full text-left p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-sm transition flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs font-bold flex-shrink-0">${String.fromCharCode(65 + i)}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        window.answerQuestion = function(idx) {
+            const item = quizData[selectedTopic][qIdx];
+            const buttons = document.querySelectorAll('.quiz-opt');
+            buttons.forEach(b => b.disabled = true);
+            const ok = idx === item.answer;
+            if (ok) score++;
+
+            if (quizMode === 'training') {
+                buttons.forEach((b, i) => {
+                    if (i === item.answer) b.className = 'quiz-opt w-full text-left p-4 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-200 text-sm flex items-start gap-3';
+                    else if (i === idx && !ok) b.className = 'quiz-opt w-full text-left p-4 rounded-xl bg-rose-500/20 border border-rose-500 text-rose-200 text-sm flex items-start gap-3';
+                });
+                const fb = document.getElementById('quizFeedback');
+                fb.classList.remove('hidden', 'bg-emerald-500/15', 'text-emerald-300', 'bg-rose-500/15', 'text-rose-300');
+                fb.classList.add(ok ? 'bg-emerald-500/15' : 'bg-rose-500/15', ok ? 'text-emerald-300' : 'text-rose-300');
+                fb.textContent = (ok ? '✓ Верно! ' : '✕ Неверно. ') + item.exp;
+                document.getElementById('quizNextBtn').classList.remove('hidden');
+            } else {
+                nextQuestion();
+            }
+        };
+
+        window.nextQuestion = function() {
+            qIdx++;
+            if (qIdx < quizData[selectedTopic].length) renderQuestion();
+            else finishQuiz();
+        };
+
+        async function finishQuiz() {
+            clearInterval(timerInt);
+            document.getElementById('quizActive').classList.add('hidden');
+            document.getElementById('quizResult').classList.remove('hidden');
+            const total = quizData[selectedTopic].length;
+            const pct = Math.round((score / total) * 100);
+            document.getElementById('resultIcon').textContent = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📚';
+            document.getElementById('resultScoreText').textContent = `Правильных ответов: ${score} из ${total} (${pct}%)`;
+
+            const savedNote = document.getElementById('resultSavedNote');
+            if (quizMode === 'exam') {
+                const record = { topic: selectedTopic, score, total, pct, date: new Date().toLocaleDateString('ru-RU') };
+                examHistory.unshift(record);
+                if (db && auth?.currentUser) {
+                    try {
+                        await addDoc(collection(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'exam_results'), record);
+                    } catch (e) {}
+                }
+                savedNote.classList.remove('hidden');
+                renderExamHistory();
+            } else {
+                savedNote.classList.add('hidden');
+            }
+        }
+
+        function renderExamHistory() {
+            document.getElementById('myExamCount').textContent = examHistory.length;
+            const el = document.getElementById('examHistoryList');
+            if (!examHistory.length) { el.textContent = 'Пока нет завершённых экзаменов.'; return; }
+            el.innerHTML = examHistory.map(r => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div><span class="font-bold text-white">${r.topic}</span> <span class="text-slate-500 ml-2">${r.date}</span></div>
+                    <span class="font-bold ${r.pct >= 80 ? 'text-emerald-400' : 'text-amber-400'}">${r.score}/${r.total} (${r.pct}%)</span>
+                </div>
+            `).join('');
+        }
+
+        window.resetQuiz = () => {
+            clearInterval(timerInt);
+            document.getElementById('quizActive').classList.add('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            document.getElementById('quizSetup').classList.remove('hidden');
+        };
+
+        // --- Documents & Videos ---
+        window.filterDocs = function() {
+            const q = (document.getElementById('docSearch').value || '').toLowerCase();
+            const list = docsData.filter(d => d.title.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q));
+            document.getElementById('docsList').innerHTML = list.map(d => `
+                <div class="glass-card glass-card-hover rounded-2xl p-5 flex items-start justify-between gap-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-techCyan/15 text-techCyan text-[10px] font-bold uppercase">${d.tag}</span>
+                        <h3 class="text-base font-bold text-white mt-2">${d.title}</h3>
+                        <p class="text-xs text-slate-400 mt-1">${d.desc}</p>
+                    </div>
+                    <a href="${d.url}" target="_blank" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-techCyan hover:text-obsidian text-xs font-semibold flex-shrink-0 transition">Открыть</a>
+                </div>
+            `).join('');
+        };
+
+        window.addDocument = async function(e) {
+            e.preventDefault();
+            const item = {
+                title: document.getElementById('newDocTitle').value.trim(),
+                tag: document.getElementById('newDocTag').value.trim(),
+                url: document.getElementById('newDocUrl').value.trim(),
+                desc: document.getElementById('newDocDesc').value.trim()
+            };
+            docsData.unshift(item);
+            if (db && auth?.currentUser) {
+                try { await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'documents'), item); } catch (err) {}
+            }
+            e.target.reset();
+            filterDocs();
+            showNotice('Документ добавлен!');
+        };
+
+        function renderVideos() {
+            document.getElementById('videosList').innerHTML = videosData.map(v => `
+                <div class="glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col">
+                    <div class="h-40 bg-gradient-to-br from-slate-800 to-obsidian flex items-center justify-center relative">
+                        <span class="px-3 py-1 rounded-full bg-obsidian/80 text-techCyan text-xs font-semibold absolute top-3 left-3">${v.tag}</span>
+                        <div class="w-12 h-12 rounded-full bg-techCyan flex items-center justify-center text-obsidian shadow-lg">▶</div>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <h3 class="font-bold text-white text-sm">${v.title}</h3>
+                        <a href="${v.url}" target="_blank" class="mt-3 w-full text-center py-2 rounded-xl bg-white/10 hover:bg-techCyan hover:text-obsidian text-xs font-semibold transition">Смотреть видео</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.addVideo = async function(e) {
+            e.preventDefault();
+            const item = {
+                title: document.getElementById('newVideoTitle').value.trim(),
+                tag: document.getElementById('newVideoTag').value.trim(),
+                url: document.getElementById('newVideoUrl').value.trim()
+            };
+            videosData.unshift(item);
+            if (db && auth?.currentUser) {
+                try { await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'videos'), item); } catch (err) {}
+            }
+            e.target.reset();
+            renderVideos();
+            showNotice('Видео добавлено!');
+        };
+    </script>
+</body>
+</html>
