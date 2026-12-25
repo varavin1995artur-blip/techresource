@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Техресурс — Портал на обновлении</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0B1120',
+                        slateDark: '#111827',
+                        techCyan: '#00A8D6',
+                        techCyanDark: '#0082A8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B1120;
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .bg-grid-pattern {
+            background-image:
+                linear-gradient(90deg, rgba(11,17,32,0.92) 0%, rgba(11,17,32,0.78) 55%, rgba(11,17,32,0.65) 100%),
+                url('bg-home.jpg'),
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: cover, cover, 40px 40px, 40px 40px;
+            background-position: center, center, 0 0, 0 0;
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.80);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+        }
+        .hero-glow {
+            background: radial-gradient(circle at 20% 20%, rgba(0, 168, 214, 0.18) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.12) 0%, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-grid-pattern min-h-screen flex items-center justify-center p-4 hero-glow">
+
+    <main class="w-full max-w-2xl glass-card rounded-3xl p-6 sm:p-10 text-center space-y-8 border border-white/10">
+        
+        <!-- Logo & Brand -->
+        <div class="flex flex-col items-center">
+            <svg class="w-16 h-16 mb-3" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 6L88 28V72L50 94L12 72V28L50 6Z" stroke="#00A8D6" stroke-width="9" stroke-linejoin="miter"/>
+                <path d="M50 24L72 37V63L50 76L28 63V37L50 24Z" fill="#00A8D6" fill-opacity="0.18"/>
+            </svg>
+            <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                Тех<span class="text-techCyan">ресурс</span>
+            </h1>
+            <p class="text-[11px] uppercase tracking-widest text-slate-400 mt-1">
+                Корпоративный портал ОТиПБ • ООС • СЛиП
+            </p>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            Ведутся технические работы
+        </div>
+
+        <!-- Message -->
+        <div class="space-y-3 max-w-lg mx-auto">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+                Портал находится на доработке и скоро откроется
+            </h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                Мы обновляем базу данных, добавляем новые тесты и актуальную документацию по строительным лесам и охране труда. Спасибо за терпение!
+            </p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="max-w-md mx-auto space-y-2 text-left">
+            <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-400">Готовность обновления</span>
+                <span class="text-techCyan">85%</span>
+            </div>
+            <div class="w-full h-2.5 bg-obsidian/90 rounded-full overflow-hidden border border-white/10">
+                <div class="h-full bg-gradient-to-r from-techCyanDark to-techCyan rounded-full transition-all duration-700" style="width: 85%"></div>
+            </div>
+        </div>
+
+        <!-- What's coming -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left pt-2">
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-lg mb-1">📊</div>
+                <div class="text-xs font-bold text-white">Дашборд</div>
+                <div class="text-[10px] text-slate-400">СЛиП 2026</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-lg mb-1">🏗️</div>
+                <div class="text-xs font-bold text-white">Паспорта</div>
+                <div class="text-[10px] text-slate-400">Rux, Peri, Layher</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-lg mb-1">📝</div>
+                <div class="text-xs font-bold text-white">Тесты</div>
+                <div class="text-[10px] text-slate-400">782н и ОЗИ</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-lg mb-1">🎬</div>
+                <div class="text-xs font-bold text-white">Видео</div>
+                <div class="text-[10px] text-slate-400">Инструктажи</div>
+            </div>
+        </div>
+
+        <!-- Contact Footer -->
+        <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <span>По срочным вопросам обращайтесь к специалисту ОТиПБ:</span>
+            <a href="mailto:artur@techresource.ru" class="px-4 py-2 rounded-xl bg-techCyan/15 hover:bg-techCyan text-techCyan hover:text-obsidian border border-techCyan/30 font-bold transition">
+                artur@techresource.ru
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>
